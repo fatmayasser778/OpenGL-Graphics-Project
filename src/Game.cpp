@@ -1,6 +1,8 @@
 
 #include "Game.h"
+#include "Renderer.h"
 #include <cstdlib>
+
 
 Game::Game()
 {
@@ -186,7 +188,15 @@ void Game::resetGame()
 
 void Game::drawScene()
 {
-    drawSpaceship();
+    // Draw background stars and space lines.
+    Renderer::drawBackground();
+
+    // Draw the spaceship.
+    Renderer::drawSpaceship(spaceshipX);
+
+    // Temporary objects to demonstrate drawing primitives.
+    Renderer::drawGem(-0.5f, 0.4f);
+    Renderer::drawAsteroid(0.5f, 0.4f);
 
     glColor3f(1.0f, 1.0f, 1.0f);
 
@@ -207,25 +217,10 @@ void Game::drawScene()
         drawText(-0.20f, 0.0f, "GAME OVER");
     }
 
-    drawText(-0.95f, -0.93f, "A/D or Arrows: Move | P: Pause | R: Reset | ESC: Exit");
+    drawText(-0.95f, -0.93f,
+        "A/D or Arrows: Move | P: Pause | R: Reset | ESC: Exit");
 }
 
-void Game::drawSpaceship()
-{
-    glPushMatrix();
-
-    glTranslatef(spaceshipX, -0.65f, 0.0f);
-
-    glColor3f(0.2f, 0.6f, 1.0f);
-
-    glBegin(GL_TRIANGLES);
-        glVertex2f(0.0f, 0.15f);
-        glVertex2f(-0.12f, -0.12f);
-        glVertex2f(0.12f, -0.12f);
-    glEnd();
-
-    glPopMatrix();
-}
 
 void Game::drawText(float x, float y, const char* text)
 {
