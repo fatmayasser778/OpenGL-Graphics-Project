@@ -36,7 +36,6 @@ private:
     bool gameOver;
 
     void drawScene();
-    void drawSpaceship();
     void drawText(float x, float y, const char* text);
     void resetGame();
 };

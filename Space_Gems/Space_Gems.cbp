@@ -13,6 +13,7 @@
 				<Option compiler="gcc" />
 				<Compiler>
 					<Add option="-g" />
+					<Add directory="C:/msys64/ucrt64/include" />
 				</Compiler>
 			</Target>
 			<Target title="Release">
@@ -30,7 +31,14 @@
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
+			<Add directory="C:/msys64/ucrt64/includeC:/msys64/ucrt64/include" />
 		</Compiler>
+		<Linker>
+			<Add library="opengl32" />
+			<Add library="glu32" />
+			<Add library="freeglut" />
+			<Add directory="C:/msys64/ucrt64/lib" />
+		</Linker>
 		<Unit filename="../src/Game.cpp" />
 		<Unit filename="../src/Game.h" />
 		<Unit filename="../src/Renderer.cpp" />
