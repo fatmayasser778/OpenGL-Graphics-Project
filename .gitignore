@@ -66,3 +66,13 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Code::Blocks generated files
+*.layout
+*.depend
+*.workspace
+
+# Code::Blocks generated files
+*.depend
+*.layout
+*.workspace.layout
