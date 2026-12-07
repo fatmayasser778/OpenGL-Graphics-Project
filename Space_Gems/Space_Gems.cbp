@@ -31,7 +31,7 @@
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
-			<Add directory="C:/msys64/ucrt64/includeC:/msys64/ucrt64/include" />
+			<Add directory="C:/msys64/ucrt64/include" />
 		</Compiler>
 		<Linker>
 			<Add library="opengl32" />
@@ -43,6 +43,8 @@
 		<Unit filename="../src/Game.h" />
 		<Unit filename="../src/Renderer.cpp" />
 		<Unit filename="../src/Renderer.h" />
+		<Unit filename="../src/algorithms/DrawingAlgorithms.cpp" />
+		<Unit filename="../src/algorithms/DrawingAlgorithms.h" />
 		<Unit filename="../src/main.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />

@@ -1,5 +1,6 @@
 
 #include "Renderer.h"
+#include "algorithms/DrawingAlgorithms.h"
 #include <GL/freeglut.h>
 
 void Renderer::drawBackground()
@@ -47,9 +48,9 @@ void Renderer::drawSpaceship(float x)
 
     glTranslatef(x, -0.65f, 0.0f);
 
+    // Draw spaceship using GL_TRIANGLES.
     glColor3f(0.2f, 0.6f, 1.0f);
 
-    // Draw spaceship using GL_TRIANGLES.
     glBegin(GL_TRIANGLES);
 
         glVertex2f(0.0f, 0.15f);
@@ -57,6 +58,12 @@ void Renderer::drawSpaceship(float x)
         glVertex2f(0.12f, -0.12f);
 
     glEnd();
+
+    // Draw spaceship detail using Bresenham Line Algorithm.
+    glColor3f(1.0f, 1.0f, 0.4f);
+    glPointSize(3.0f);
+
+    DrawingAlgorithms::drawBresenhamLine(-8, -2, 8, -2);
 
     glPopMatrix();
 }
@@ -114,6 +121,11 @@ void Renderer::drawAsteroid(float x, float y)
         glVertex2f(-0.11f, -0.05f);
 
     glEnd();
+    // Draw asteroid crater using Midpoint Circle Algorithm.
+glColor3f(1.0f, 0.7f, 0.3f);
+glPointSize(2.5f);
+
+DrawingAlgorithms::drawMidpointCircle(0, 0, 4);
 
     glPopMatrix();
 }
