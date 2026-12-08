@@ -22,3 +22,12 @@ fans with line-loop outlines; the asteroid uses a polygon and a crater drawn
 with the midpoint circle algorithm. The spaceship detail uses Bresenham's line
 algorithm. Objects are positioned and transformed independently so their
 rendering does not leak matrix changes to other objects.
+
+## Animation and controls
+
+The GLUT timer updates falling positions and eases the spaceship toward its
+keyboard-selected horizontal target. Frame delta is capped to avoid large
+position jumps after a delayed frame. All collectibles and asteroids respawn
+above the scene when they leave the bottom; their falling speed increases with
+active play time up to a limit. Animation pauses with the game and resets with
+`R`. The display uses `GLUT_DOUBLE` and `glutSwapBuffers` to avoid flicker.

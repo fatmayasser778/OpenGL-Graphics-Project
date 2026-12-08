@@ -3,6 +3,21 @@
 #include "Renderer.h"
 #include <cstdlib>
 
+namespace
+{
+    void updateFallingObject(
+        float& y,
+        float respawnY,
+        float deltaSeconds,
+        float fallingSpeed)
+    {
+        y -= fallingSpeed * deltaSeconds;
+        if (y < -1.25f)
+        {
+            y = respawnY;
+        }
+    }
+}
 
 Game::Game()
 {
@@ -10,6 +25,13 @@ Game::Game()
     lives = 3;
 
     spaceshipX = 0.0f;
+    spaceshipTargetX = 0.0f;
+    blueGemY = 0.4f;
+    rubyHeartY = 0.0f;
+    goldenStarY = 0.0f;
+    asteroidY = 0.4f;
+    elapsedGameTime = 0.0f;
+    lastUpdateTime = 0;
 
     paused = false;
     gameStarted = false;
@@ -32,6 +54,8 @@ void Game::initialize()
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
+
+    lastUpdateTime = glutGet(GLUT_ELAPSED_TIME);
 
     glutDisplayFunc(displayCallback);
     glutKeyboardFunc(keyboardCallback);
@@ -80,9 +104,47 @@ void Game::display()
 
 void Game::update(int value)
 {
+    const int currentTime = glutGet(GLUT_ELAPSED_TIME);
+    float deltaSeconds = (currentTime - lastUpdateTime) / 1000.0f;
+    lastUpdateTime = currentTime;
+
+    if (deltaSeconds < 0.0f)
+    {
+        deltaSeconds = 0.0f;
+    }
+    else if (deltaSeconds > 0.05f)
+    {
+        deltaSeconds = 0.05f;
+    }
+
     if (gameStarted && !paused && !gameOver)
     {
-        // Future gem and asteroid movement will be updated here.
+        elapsedGameTime += deltaSeconds;
+        float fallingSpeed = 0.22f + elapsedGameTime * 0.012f;
+        if (fallingSpeed > 0.75f)
+        {
+            fallingSpeed = 0.75f;
+        }
+
+        updateFallingObject(blueGemY, 1.2f, deltaSeconds, fallingSpeed);
+        updateFallingObject(rubyHeartY, 1.55f, deltaSeconds, fallingSpeed);
+        updateFallingObject(goldenStarY, 1.9f, deltaSeconds, fallingSpeed);
+        updateFallingObject(asteroidY, 1.35f, deltaSeconds, fallingSpeed);
+
+        const float movement = spaceshipTargetX - spaceshipX;
+        if (movement > -0.001f && movement < 0.001f)
+        {
+            spaceshipX = spaceshipTargetX;
+        }
+        else
+        {
+            float movementFactor = deltaSeconds * 12.0f;
+            if (movementFactor > 1.0f)
+            {
+                movementFactor = 1.0f;
+            }
+            spaceshipX += movement * movementFactor;
+        }
     }
 
     glutPostRedisplay();
@@ -117,19 +179,19 @@ void Game::handleKeyboard(unsigned char key)
 
     if (key == 'a' || key == 'A')
     {
-        spaceshipX -= 0.08f;
+        spaceshipTargetX -= 0.08f;
     }
     else if (key == 'd' || key == 'D')
     {
-        spaceshipX += 0.08f;
+        spaceshipTargetX += 0.08f;
     }
 
     // Keep spaceship inside the screen.
-    if (spaceshipX < -0.85f)
-        spaceshipX = -0.85f;
+    if (spaceshipTargetX < -0.85f)
+        spaceshipTargetX = -0.85f;
 
-    if (spaceshipX > 0.85f)
-        spaceshipX = 0.85f;
+    if (spaceshipTargetX > 0.85f)
+        spaceshipTargetX = 0.85f;
 
     glutPostRedisplay();
 }
@@ -141,18 +203,18 @@ void Game::handleSpecialKey(int key)
 
     if (key == GLUT_KEY_LEFT)
     {
-        spaceshipX -= 0.08f;
+        spaceshipTargetX -= 0.08f;
     }
     else if (key == GLUT_KEY_RIGHT)
     {
-        spaceshipX += 0.08f;
+        spaceshipTargetX += 0.08f;
     }
 
-    if (spaceshipX < -0.85f)
-        spaceshipX = -0.85f;
+    if (spaceshipTargetX < -0.85f)
+        spaceshipTargetX = -0.85f;
 
-    if (spaceshipX > 0.85f)
-        spaceshipX = 0.85f;
+    if (spaceshipTargetX > 0.85f)
+        spaceshipTargetX = 0.85f;
 
     glutPostRedisplay();
 }
@@ -181,6 +243,12 @@ void Game::resetGame()
     lives = 3;
 
     spaceshipX = 0.0f;
+    spaceshipTargetX = 0.0f;
+    blueGemY = 0.4f;
+    rubyHeartY = 0.0f;
+    goldenStarY = 0.0f;
+    asteroidY = 0.4f;
+    elapsedGameTime = 0.0f;
 
     paused = false;
     gameOver = false;
@@ -195,10 +263,10 @@ void Game::drawScene()
     Renderer::drawSpaceship(spaceshipX);
 
     // Collectibles and obstacle.
-    Renderer::drawGem(-0.5f, 0.4f);
-    Renderer::drawRubyHeart(-0.5f, 0.0f);
-    Renderer::drawGoldenStar(0.5f, 0.0f);
-    Renderer::drawAsteroid(0.5f, 0.4f);
+    Renderer::drawGem(-0.6f, blueGemY);
+    Renderer::drawRubyHeart(-0.2f, rubyHeartY);
+    Renderer::drawGoldenStar(0.25f, goldenStarY);
+    Renderer::drawAsteroid(0.65f, asteroidY);
 
     glColor3f(1.0f, 1.0f, 1.0f);
 

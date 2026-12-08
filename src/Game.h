@@ -30,6 +30,13 @@ private:
     int lives;
 
     float spaceshipX;
+    float spaceshipTargetX;
+    float blueGemY;
+    float rubyHeartY;
+    float goldenStarY;
+    float asteroidY;
+    float elapsedGameTime;
+    int lastUpdateTime;
 
     bool paused;
     bool gameStarted;
