@@ -39,3 +39,6 @@ object; touching edges count as a collision. A hit disables that object until
 it falls off-screen and respawns, preventing repeated scoring or life loss.
 Blue diamonds add one point, golden stars add five, ruby hearts grant a life,
 and asteroids remove a life. Losing the final life ends the game.
+
+The player starts with 3 lives and can hold at most 10. Hearts collected at
+the cap are still removed but do not increase the life count.
