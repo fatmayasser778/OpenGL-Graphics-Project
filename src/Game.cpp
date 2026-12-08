@@ -194,8 +194,10 @@ void Game::drawScene()
     // Draw the spaceship.
     Renderer::drawSpaceship(spaceshipX);
 
-    // Temporary objects to demonstrate drawing primitives.
+    // Collectibles and obstacle.
     Renderer::drawGem(-0.5f, 0.4f);
+    Renderer::drawRubyHeart(-0.5f, 0.0f);
+    Renderer::drawGoldenStar(0.5f, 0.0f);
     Renderer::drawAsteroid(0.5f, 0.4f);
 
     glColor3f(1.0f, 1.0f, 1.0f);

@@ -13,3 +13,12 @@ The renderer demonstrates two transformation paths:
 
 The manual matrix uses column-vector ordering: local points are scaled, then
 rotated, then translated.
+
+## Rendered game objects
+
+The scene uses OpenGL primitive geometry for the spaceship, blue diamond, ruby
+heart, golden star, and asteroid. The heart and star are built from triangle
+fans with line-loop outlines; the asteroid uses a polygon and a crater drawn
+with the midpoint circle algorithm. The spaceship detail uses Bresenham's line
+algorithm. Objects are positioned and transformed independently so their
+rendering does not leak matrix changes to other objects.
