@@ -120,6 +120,91 @@ void Renderer::drawGem(float x, float y)
     glEnd();
 }
 
+void Renderer::drawRubyHeart(float x, float y)
+{
+    const float vertices[][2] = {
+        {0.0f, -0.15f},
+        {0.09f, -0.06f},
+        {0.14f, 0.025f},
+        {0.14f, 0.075f},
+        {0.12f, 0.12f},
+        {0.08f, 0.14f},
+        {0.04f, 0.13f},
+        {0.0f, 0.085f},
+        {-0.04f, 0.13f},
+        {-0.08f, 0.14f},
+        {-0.12f, 0.12f},
+        {-0.14f, 0.075f},
+        {-0.14f, 0.025f},
+        {-0.09f, -0.06f}
+    };
+
+    glPushMatrix();
+    glTranslatef(x, y, 0.0f);
+    glRotatef(-8.0f, 0.0f, 0.0f, 1.0f);
+    glScalef(0.9f, 1.0f, 1.0f);
+
+    glColor3f(0.8f, 0.04f, 0.16f);
+    glBegin(GL_TRIANGLE_FAN);
+        glVertex2f(0.0f, 0.0f);
+        for (unsigned int i = 0; i < sizeof(vertices) / sizeof(vertices[0]); ++i)
+        {
+            glVertex2f(vertices[i][0], vertices[i][1]);
+        }
+    glEnd();
+
+    glColor3f(1.0f, 0.35f, 0.45f);
+    glLineWidth(2.0f);
+    glBegin(GL_LINE_LOOP);
+        for (unsigned int i = 0; i < sizeof(vertices) / sizeof(vertices[0]); ++i)
+        {
+            glVertex2f(vertices[i][0], vertices[i][1]);
+        }
+    glEnd();
+
+    glColor3f(1.0f, 0.75f, 0.8f);
+    glPointSize(2.5f);
+    DrawingAlgorithms::drawMidpointCircle(-6, 5, 2);
+
+    glPopMatrix();
+}
+
+void Renderer::drawGoldenStar(float x, float y)
+{
+    const float pi = 3.14159265358979323846f;
+    const float outerRadius = 0.16f;
+    const float innerRadius = 0.072f;
+
+    glPushMatrix();
+    glTranslatef(x, y, 0.0f);
+    glRotatef(12.0f, 0.0f, 0.0f, 1.0f);
+    glScalef(1.08f, 1.08f, 1.0f);
+
+    glColor3f(1.0f, 0.72f, 0.05f);
+    glBegin(GL_TRIANGLE_FAN);
+        glVertex2f(0.0f, 0.0f);
+        for (int i = 0; i <= 10; ++i)
+        {
+            const float radius = (i % 2 == 0) ? outerRadius : innerRadius;
+            const float angle = pi * 0.5f + static_cast<float>(i) * pi / 5.0f;
+            glVertex2f(std::cos(angle) * radius, std::sin(angle) * radius);
+        }
+    glEnd();
+
+    glColor3f(1.0f, 0.94f, 0.55f);
+    glLineWidth(2.0f);
+    glBegin(GL_LINE_LOOP);
+        for (int i = 0; i < 10; ++i)
+        {
+            const float radius = (i % 2 == 0) ? outerRadius : innerRadius;
+            const float angle = pi * 0.5f + static_cast<float>(i) * pi / 5.0f;
+            glVertex2f(std::cos(angle) * radius, std::sin(angle) * radius);
+        }
+    glEnd();
+
+    glPopMatrix();
+}
+
 void Renderer::drawAsteroid(float x, float y)
 {
     glPushMatrix();
@@ -143,10 +228,10 @@ void Renderer::drawAsteroid(float x, float y)
 
     glEnd();
     // Draw asteroid crater using Midpoint Circle Algorithm.
-glColor3f(1.0f, 0.7f, 0.3f);
-glPointSize(2.5f);
+    glColor3f(1.0f, 0.7f, 0.3f);
+    glPointSize(2.5f);
 
-DrawingAlgorithms::drawMidpointCircle(0, 0, 4);
+    DrawingAlgorithms::drawMidpointCircle(0, 0, 4);
 
     glPopMatrix();
 }
