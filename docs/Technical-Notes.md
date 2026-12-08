@@ -42,3 +42,11 @@ and asteroids remove a life. Losing the final life ends the game.
 
 The player starts with 3 lives and can hold at most 10. Hearts collected at
 the cap are still removed but do not increase the life count.
+
+## Dynamic background colours
+
+The background cycles through midnight blue, purple, blue, and teal colour
+stages based on active gameplay time. `ColorSystem::backgroundAt` smoothly
+interpolates between stages with eased transitions; the cycle returns to its
+starting colour without a sudden jump. Pausing the game also pauses the colour
+progression.

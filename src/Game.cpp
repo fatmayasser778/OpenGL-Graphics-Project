@@ -2,6 +2,7 @@
 #include "Game.h"
 #include "Renderer.h"
 #include "Collision2D.h"
+#include "systems/ColorSystem.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -57,7 +58,8 @@ Game& Game::instance()
 
 void Game::initialize()
 {
-    glClearColor(0.02f, 0.02f, 0.12f, 1.0f);
+    const ColorSystem::Color background = ColorSystem::backgroundAt(0.0f);
+    glClearColor(background.red, background.green, background.blue, 1.0f);
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -103,6 +105,9 @@ void Game::mouseCallback(int button, int state, int x, int y)
 
 void Game::display()
 {
+    const ColorSystem::Color background =
+        ColorSystem::backgroundAt(elapsedGameTime);
+    glClearColor(background.red, background.green, background.blue, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     glMatrixMode(GL_MODELVIEW);
