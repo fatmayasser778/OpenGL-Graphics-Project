@@ -7,6 +7,9 @@
 
 namespace
 {
+    const int STARTING_LIVES = 3;
+    const int MAX_LIVES = 10;
+
     void updateFallingObject(
         float& y,
         float respawnY,
@@ -26,7 +29,7 @@ namespace
 Game::Game()
 {
     score = 0;
-    lives = 3;
+    lives = STARTING_LIVES;
 
     spaceshipX = 0.0f;
     spaceshipTargetX = 0.0f;
@@ -254,7 +257,7 @@ void Game::handleMouse(int button, int state, int x, int y)
 void Game::resetGame()
 {
     score = 0;
-    lives = 3;
+    lives = STARTING_LIVES;
 
     spaceshipX = 0.0f;
     spaceshipTargetX = 0.0f;
@@ -290,7 +293,10 @@ void Game::processCollisions()
         Collision2D::overlaps(
             spaceship, Collision2D::Bounds{-0.2f, rubyHeartY, 0.11f, 0.12f}))
     {
-        ++lives;
+        if (lives < MAX_LIVES)
+        {
+            ++lives;
+        }
         rubyHeartActive = false;
     }
 
@@ -339,7 +345,7 @@ void Game::drawScene()
     char scoreText[32];
     char livesText[32];
     std::sprintf(scoreText, "Score: %d", score);
-    std::sprintf(livesText, "Lives: %d", lives);
+    std::sprintf(livesText, "Lives: %d/%d", lives, MAX_LIVES);
 
     drawText(-0.95f, 0.90f, "SPACE GEMS");
     drawText(-0.95f, 0.80f, scoreText);
