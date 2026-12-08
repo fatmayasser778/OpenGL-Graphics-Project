@@ -31,3 +31,11 @@ position jumps after a delayed frame. All collectibles and asteroids respawn
 above the scene when they leave the bottom; their falling speed increases with
 active play time up to a limit. Animation pauses with the game and resets with
 `R`. The display uses `GLUT_DOUBLE` and `glutSwapBuffers` to avoid flicker.
+
+## Collision detection
+
+The game compares axis-aligned bounds for the spaceship and each falling
+object; touching edges count as a collision. A hit disables that object until
+it falls off-screen and respawns, preventing repeated scoring or life loss.
+Blue diamonds add one point, golden stars add five, ruby hearts grant a life,
+and asteroids remove a life. Losing the final life ends the game.

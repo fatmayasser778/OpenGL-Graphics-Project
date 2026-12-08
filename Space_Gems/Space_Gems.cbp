@@ -41,6 +41,7 @@
 		</Linker>
 		<Unit filename="../src/Game.cpp" />
 		<Unit filename="../src/Game.h" />
+		<Unit filename="../src/Collision2D.h" />
 		<Unit filename="../src/Renderer.cpp" />
 		<Unit filename="../src/Renderer.h" />
 		<Unit filename="../src/Transform2D.cpp" />

@@ -38,12 +38,18 @@ private:
     float elapsedGameTime;
     int lastUpdateTime;
 
+    bool blueGemActive;
+    bool rubyHeartActive;
+    bool goldenStarActive;
+    bool asteroidActive;
+
     bool paused;
     bool gameStarted;
     bool gameOver;
 
     void drawScene();
     void drawText(float x, float y, const char* text);
+    void processCollisions();
     void resetGame();
 };
 

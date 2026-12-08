@@ -1,6 +1,8 @@
 
 #include "Game.h"
 #include "Renderer.h"
+#include "Collision2D.h"
+#include <cstdio>
 #include <cstdlib>
 
 namespace
@@ -9,12 +11,14 @@ namespace
         float& y,
         float respawnY,
         float deltaSeconds,
-        float fallingSpeed)
+        float fallingSpeed,
+        bool& active)
     {
         y -= fallingSpeed * deltaSeconds;
         if (y < -1.25f)
         {
             y = respawnY;
+            active = true;
         }
     }
 }
@@ -32,6 +36,10 @@ Game::Game()
     asteroidY = 0.4f;
     elapsedGameTime = 0.0f;
     lastUpdateTime = 0;
+    blueGemActive = true;
+    rubyHeartActive = true;
+    goldenStarActive = true;
+    asteroidActive = true;
 
     paused = false;
     gameStarted = false;
@@ -126,10 +134,14 @@ void Game::update(int value)
             fallingSpeed = 0.75f;
         }
 
-        updateFallingObject(blueGemY, 1.2f, deltaSeconds, fallingSpeed);
-        updateFallingObject(rubyHeartY, 1.55f, deltaSeconds, fallingSpeed);
-        updateFallingObject(goldenStarY, 1.9f, deltaSeconds, fallingSpeed);
-        updateFallingObject(asteroidY, 1.35f, deltaSeconds, fallingSpeed);
+        updateFallingObject(
+            blueGemY, 1.2f, deltaSeconds, fallingSpeed, blueGemActive);
+        updateFallingObject(
+            rubyHeartY, 1.55f, deltaSeconds, fallingSpeed, rubyHeartActive);
+        updateFallingObject(
+            goldenStarY, 1.9f, deltaSeconds, fallingSpeed, goldenStarActive);
+        updateFallingObject(
+            asteroidY, 1.35f, deltaSeconds, fallingSpeed, asteroidActive);
 
         const float movement = spaceshipTargetX - spaceshipX;
         if (movement > -0.001f && movement < 0.001f)
@@ -145,6 +157,8 @@ void Game::update(int value)
             }
             spaceshipX += movement * movementFactor;
         }
+
+        processCollisions();
     }
 
     glutPostRedisplay();
@@ -249,9 +263,57 @@ void Game::resetGame()
     goldenStarY = 0.0f;
     asteroidY = 0.4f;
     elapsedGameTime = 0.0f;
+    blueGemActive = true;
+    rubyHeartActive = true;
+    goldenStarActive = true;
+    asteroidActive = true;
 
     paused = false;
     gameOver = false;
+}
+
+void Game::processCollisions()
+{
+    const Collision2D::Bounds spaceship = {
+        spaceshipX, -0.65f, 0.15f, 0.15f
+    };
+
+    if (blueGemActive &&
+        Collision2D::overlaps(
+            spaceship, Collision2D::Bounds{-0.6f, blueGemY, 0.09f, 0.07f}))
+    {
+        ++score;
+        blueGemActive = false;
+    }
+
+    if (rubyHeartActive &&
+        Collision2D::overlaps(
+            spaceship, Collision2D::Bounds{-0.2f, rubyHeartY, 0.11f, 0.12f}))
+    {
+        ++lives;
+        rubyHeartActive = false;
+    }
+
+    if (goldenStarActive &&
+        Collision2D::overlaps(
+            spaceship, Collision2D::Bounds{0.25f, goldenStarY, 0.11f, 0.11f}))
+    {
+        score += 5;
+        goldenStarActive = false;
+    }
+
+    if (asteroidActive &&
+        Collision2D::overlaps(
+            spaceship, Collision2D::Bounds{0.65f, asteroidY, 0.11f, 0.10f}))
+    {
+        --lives;
+        asteroidActive = false;
+        if (lives <= 0)
+        {
+            lives = 0;
+            gameOver = true;
+        }
+    }
 }
 
 void Game::drawScene()
@@ -263,16 +325,25 @@ void Game::drawScene()
     Renderer::drawSpaceship(spaceshipX);
 
     // Collectibles and obstacle.
-    Renderer::drawGem(-0.6f, blueGemY);
-    Renderer::drawRubyHeart(-0.2f, rubyHeartY);
-    Renderer::drawGoldenStar(0.25f, goldenStarY);
-    Renderer::drawAsteroid(0.65f, asteroidY);
+    if (blueGemActive)
+        Renderer::drawGem(-0.6f, blueGemY);
+    if (rubyHeartActive)
+        Renderer::drawRubyHeart(-0.2f, rubyHeartY);
+    if (goldenStarActive)
+        Renderer::drawGoldenStar(0.25f, goldenStarY);
+    if (asteroidActive)
+        Renderer::drawAsteroid(0.65f, asteroidY);
 
     glColor3f(1.0f, 1.0f, 1.0f);
 
+    char scoreText[32];
+    char livesText[32];
+    std::sprintf(scoreText, "Score: %d", score);
+    std::sprintf(livesText, "Lives: %d", lives);
+
     drawText(-0.95f, 0.90f, "SPACE GEMS");
-    drawText(-0.95f, 0.80f, "Score: 0");
-    drawText(0.65f, 0.80f, "Lives: 3");
+    drawText(-0.95f, 0.80f, scoreText);
+    drawText(0.65f, 0.80f, livesText);
 
     if (!gameStarted)
     {
