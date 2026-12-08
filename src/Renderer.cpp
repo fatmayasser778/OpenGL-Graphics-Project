@@ -87,8 +87,8 @@ void Renderer::drawGem(float x, float y)
     const float angle = 20.0f * 3.14159265358979323846f / 180.0f;
     const float cosine = std::cos(angle);
     const float sine = std::sin(angle);
-    const float scaleX = 1.15f;
-    const float scaleY = 0.85f;
+    const float scaleX = 0.9f;
+    const float scaleY = 0.7f;
     const float transform[3][3] = {
         {cosine * scaleX, -sine * scaleY, x},
         {sine * scaleX, cosine * scaleY, y},
@@ -142,7 +142,7 @@ void Renderer::drawRubyHeart(float x, float y)
     glPushMatrix();
     glTranslatef(x, y, 0.0f);
     glRotatef(-8.0f, 0.0f, 0.0f, 1.0f);
-    glScalef(0.9f, 1.0f, 1.0f);
+    glScalef(0.75f, 0.75f, 1.0f);
 
     glColor3f(0.8f, 0.04f, 0.16f);
     glBegin(GL_TRIANGLE_FAN);
@@ -172,13 +172,13 @@ void Renderer::drawRubyHeart(float x, float y)
 void Renderer::drawGoldenStar(float x, float y)
 {
     const float pi = 3.14159265358979323846f;
-    const float outerRadius = 0.16f;
-    const float innerRadius = 0.072f;
+    const float outerRadius = 0.11f;
+    const float innerRadius = 0.05f;
 
     glPushMatrix();
     glTranslatef(x, y, 0.0f);
     glRotatef(12.0f, 0.0f, 0.0f, 1.0f);
-    glScalef(1.08f, 1.08f, 1.0f);
+    glScalef(1.0f, 1.0f, 1.0f);
 
     glColor3f(1.0f, 0.72f, 0.05f);
     glBegin(GL_TRIANGLE_FAN);
@@ -211,7 +211,7 @@ void Renderer::drawAsteroid(float x, float y)
 
     glTranslatef(x, y, 0.0f);
     glRotatef(18.0f, 0.0f, 0.0f, 1.0f);
-    glScalef(1.1f, 0.9f, 1.0f);
+    glScalef(0.9f, 0.75f, 1.0f);
 
     // Draw an asteroid using GL_POLYGON.
     glColor3f(0.55f, 0.35f, 0.3f);
