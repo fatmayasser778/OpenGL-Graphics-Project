@@ -45,9 +45,7 @@ Game::Game()
     goldenStarActive = true;
     asteroidActive = true;
 
-    paused = false;
-    gameStarted = false;
-    gameOver = false;
+    state = GameState::StartScreen;
 }
 
 Game& Game::instance()
@@ -133,7 +131,7 @@ void Game::update(int value)
         deltaSeconds = 0.05f;
     }
 
-    if (gameStarted && !paused && !gameOver)
+    if (state == GameState::Playing)
     {
         elapsedGameTime += deltaSeconds;
         float fallingSpeed = 0.22f + elapsedGameTime * 0.012f;
@@ -182,19 +180,27 @@ void Game::handleKeyboard(unsigned char key)
 
     if (key == 'p' || key == 'P')
     {
-        if (gameStarted && !gameOver)
+        if (state == GameState::Playing)
         {
-            paused = !paused;
+            state = GameState::Paused;
         }
+        else if (state == GameState::Paused)
+        {
+            state = GameState::Playing;
+        }
+        glutPostRedisplay();
+        return;
     }
 
     if (key == 'r' || key == 'R')
     {
         resetGame();
-        gameStarted = true;
+        state = GameState::Playing;
+        glutPostRedisplay();
+        return;
     }
 
-    if (!gameStarted || paused || gameOver)
+    if (state != GameState::Playing)
     {
         return;
     }
@@ -220,7 +226,7 @@ void Game::handleKeyboard(unsigned char key)
 
 void Game::handleSpecialKey(int key)
 {
-    if (!gameStarted || paused || gameOver)
+    if (state != GameState::Playing)
         return;
 
     if (key == GLUT_KEY_LEFT)
@@ -245,14 +251,15 @@ void Game::handleMouse(int button, int state, int x, int y)
 {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
     {
-        if (!gameStarted || gameOver)
+        if (this->state == GameState::StartScreen ||
+            this->state == GameState::GameOver)
         {
             resetGame();
-            gameStarted = true;
+            this->state = GameState::Playing;
         }
-        else if (paused)
+        else if (this->state == GameState::Paused)
         {
-            paused = false;
+            this->state = GameState::Playing;
         }
     }
 
@@ -276,8 +283,7 @@ void Game::resetGame()
     goldenStarActive = true;
     asteroidActive = true;
 
-    paused = false;
-    gameOver = false;
+    state = GameState::StartScreen;
 }
 
 void Game::processCollisions()
@@ -322,20 +328,48 @@ void Game::processCollisions()
         if (lives <= 0)
         {
             lives = 0;
-            gameOver = true;
+            state = GameState::GameOver;
         }
     }
 }
 
 void Game::drawScene()
 {
-    // Draw background stars and space lines.
     Renderer::drawBackground();
 
-    // Draw the spaceship.
+    glColor3f(1.0f, 1.0f, 1.0f);
+    void* const uiFont = GLUT_BITMAP_TIMES_ROMAN_24;
+
+    if (state == GameState::StartScreen)
+    {
+        drawCenteredText(0.52f, "SPACE GEMS", uiFont, true);
+        drawCenteredText(0.28f, "Collect diamonds and golden stars", uiFont, true);
+
+        glColor3f(1.0f, 0.35f, 0.2f);
+        drawCenteredText(0.12f, "WARNING: Avoid asteroids!", uiFont, true);
+
+        glColor3f(1.0f, 1.0f, 1.0f);
+        drawCenteredText(-0.02f, "Ruby hearts add lives (maximum 10)", uiFont, true);
+        drawCenteredText(-0.16f, "Move: A/D or Left/Right", uiFont, true);
+        drawCenteredText(-0.30f, "P: Pause | R: Restart | ESC: Exit", uiFont, true);
+        drawCenteredText(-0.48f, "CLICK TO START", uiFont, true);
+        return;
+    }
+
+    if (state == GameState::GameOver)
+    {
+        char finalScoreText[32];
+        std::sprintf(finalScoreText, "Final Score: %d", score);
+        glColor3f(1.0f, 0.3f, 0.2f);
+        drawCenteredText(0.20f, "GAME OVER", uiFont, true);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        drawCenteredText(0.02f, finalScoreText, uiFont, true);
+        drawCenteredText(-0.16f, "Press R or click to play again", uiFont, true);
+        return;
+    }
+
     Renderer::drawSpaceship(spaceshipX);
 
-    // Collectibles and obstacle.
     if (blueGemActive)
         Renderer::drawGem(-0.6f, blueGemY);
     if (rubyHeartActive)
@@ -352,35 +386,52 @@ void Game::drawScene()
     std::sprintf(scoreText, "Score: %d", score);
     std::sprintf(livesText, "Lives: %d/%d", lives, MAX_LIVES);
 
-    drawText(-0.95f, 0.90f, "SPACE GEMS");
-    drawText(-0.95f, 0.80f, scoreText);
-    drawText(0.65f, 0.80f, livesText);
+    char statusText[64];
+    std::sprintf(statusText, "%s   |   %s", scoreText, livesText);
+    drawCenteredText(0.88f, statusText, uiFont, true);
 
-    if (!gameStarted)
+    if (state == GameState::Paused)
     {
-        drawText(-0.30f, 0.0f, "CLICK TO START");
-    }
-    else if (paused)
-    {
-        drawText(-0.15f, 0.0f, "PAUSED");
-    }
-    else if (gameOver)
-    {
-        drawText(-0.20f, 0.0f, "GAME OVER");
+        glColor3f(1.0f, 0.85f, 0.2f);
+        drawCenteredText(0.08f, "PAUSED", uiFont, true);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        drawCenteredText(-0.08f, "Press P or click to resume", uiFont, true);
     }
 
-    drawText(-0.95f, -0.93f,
-        "A/D or Arrows: Move | P: Pause | R: Reset | ESC: Exit");
+    if (state == GameState::Playing)
+    {
+        drawCenteredText(-0.92f,
+            "A/D or Arrows: Move | P: Pause | R: Reset | ESC: Exit",
+            uiFont, true);
+    }
 }
 
 
-void Game::drawText(float x, float y, const char* text)
+void Game::drawCenteredText(float y, const char* text, void* font, bool bold)
 {
-    glRasterPos2f(x, y);
-
-    while (*text)
+    const int windowWidth = glutGet(GLUT_WINDOW_WIDTH);
+    if (windowWidth <= 0)
     {
-        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, *text);
-        text++;
+        return;
+    }
+
+    const int textWidth = glutBitmapLength(
+        font, reinterpret_cast<const unsigned char*>(text));
+    const float centeredX = -static_cast<float>(textWidth) / windowWidth;
+    const int passCount = bold ? 2 : 1;
+
+    for (int pass = 0; pass < passCount; ++pass)
+    {
+        const float boldOffset =
+            static_cast<float>(pass) * 2.0f / windowWidth;
+        glRasterPos2f(centeredX + boldOffset, y);
+
+        for (const unsigned char* character =
+                 reinterpret_cast<const unsigned char*>(text);
+             *character;
+             ++character)
+        {
+            glutBitmapCharacter(font, *character);
+        }
     }
 }
