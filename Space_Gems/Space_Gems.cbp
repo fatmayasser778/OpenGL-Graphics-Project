@@ -41,11 +41,16 @@
 		</Linker>
 		<Unit filename="../src/Game.cpp" />
 		<Unit filename="../src/Game.h" />
+		<Unit filename="../src/Collision2D.h" />
 		<Unit filename="../src/Renderer.cpp" />
 		<Unit filename="../src/Renderer.h" />
+		<Unit filename="../src/Transform2D.cpp" />
+		<Unit filename="../src/Transform2D.h" />
 		<Unit filename="../src/algorithms/DrawingAlgorithms.cpp" />
 		<Unit filename="../src/algorithms/DrawingAlgorithms.h" />
 		<Unit filename="../src/main.cpp" />
+		<Unit filename="../src/systems/ColorSystem.cpp" />
+		<Unit filename="../src/systems/ColorSystem.h" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>

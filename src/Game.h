@@ -26,17 +26,36 @@ public:
     static void mouseCallback(int button, int state, int x, int y);
 
 private:
+    enum class GameState
+    {
+        StartScreen,
+        Playing,
+        Paused,
+        GameOver
+    };
+
     int score;
     int lives;
 
     float spaceshipX;
+    float spaceshipTargetX;
+    float blueGemY;
+    float rubyHeartY;
+    float goldenStarY;
+    float asteroidY;
+    float elapsedGameTime;
+    int lastUpdateTime;
 
-    bool paused;
-    bool gameStarted;
-    bool gameOver;
+    bool blueGemActive;
+    bool rubyHeartActive;
+    bool goldenStarActive;
+    bool asteroidActive;
+
+    GameState state;
 
     void drawScene();
-    void drawText(float x, float y, const char* text);
+    void drawCenteredText(float y, const char* text, void* font, bool bold);
+    void processCollisions();
     void resetGame();
 };
 
