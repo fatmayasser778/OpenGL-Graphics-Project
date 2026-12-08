@@ -1,7 +1,19 @@
 
 #include "Renderer.h"
+#include "Transform2D.h"
 #include "algorithms/DrawingAlgorithms.h"
 #include <GL/freeglut.h>
+#include <cmath>
+
+namespace
+{
+    void drawTransformedVertex(const float matrix[3][3], float x, float y)
+    {
+        const Transform2D::Point transformed =
+            Transform2D::applyMatrix(matrix, Transform2D::Point{x, y});
+        glVertex2f(transformed.x, transformed.y);
+    }
+}
 
 void Renderer::drawBackground()
 {
@@ -47,6 +59,8 @@ void Renderer::drawSpaceship(float x)
     glPushMatrix();
 
     glTranslatef(x, -0.65f, 0.0f);
+    glRotatef(-8.0f, 0.0f, 0.0f, 1.0f);
+    glScalef(1.1f, 1.0f, 1.0f);
 
     // Draw spaceship using GL_TRIANGLES.
     glColor3f(0.2f, 0.6f, 1.0f);
@@ -70,19 +84,26 @@ void Renderer::drawSpaceship(float x)
 
 void Renderer::drawGem(float x, float y)
 {
-    glPushMatrix();
-
-    glTranslatef(x, y, 0.0f);
+    const float angle = 20.0f * 3.14159265358979323846f / 180.0f;
+    const float cosine = std::cos(angle);
+    const float sine = std::sin(angle);
+    const float scaleX = 1.15f;
+    const float scaleY = 0.85f;
+    const float transform[3][3] = {
+        {cosine * scaleX, -sine * scaleY, x},
+        {sine * scaleX, cosine * scaleY, y},
+        {0.0f, 0.0f, 1.0f}
+    };
 
     // Draw the filled diamond using GL_QUADS.
     glColor3f(0.1f, 0.8f, 1.0f);
 
     glBegin(GL_QUADS);
 
-        glVertex2f(0.0f, 0.10f);
-        glVertex2f(0.10f, 0.0f);
-        glVertex2f(0.0f, -0.10f);
-        glVertex2f(-0.10f, 0.0f);
+        drawTransformedVertex(transform, 0.0f, 0.10f);
+        drawTransformedVertex(transform, 0.10f, 0.0f);
+        drawTransformedVertex(transform, 0.0f, -0.10f);
+        drawTransformedVertex(transform, -0.10f, 0.0f);
 
     glEnd();
 
@@ -91,14 +112,12 @@ void Renderer::drawGem(float x, float y)
 
     glBegin(GL_LINE_LOOP);
 
-        glVertex2f(0.0f, 0.10f);
-        glVertex2f(0.10f, 0.0f);
-        glVertex2f(0.0f, -0.10f);
-        glVertex2f(-0.10f, 0.0f);
+        drawTransformedVertex(transform, 0.0f, 0.10f);
+        drawTransformedVertex(transform, 0.10f, 0.0f);
+        drawTransformedVertex(transform, 0.0f, -0.10f);
+        drawTransformedVertex(transform, -0.10f, 0.0f);
 
     glEnd();
-
-    glPopMatrix();
 }
 
 void Renderer::drawAsteroid(float x, float y)
@@ -106,6 +125,8 @@ void Renderer::drawAsteroid(float x, float y)
     glPushMatrix();
 
     glTranslatef(x, y, 0.0f);
+    glRotatef(18.0f, 0.0f, 0.0f, 1.0f);
+    glScalef(1.1f, 0.9f, 1.0f);
 
     // Draw an asteroid using GL_POLYGON.
     glColor3f(0.55f, 0.35f, 0.3f);
