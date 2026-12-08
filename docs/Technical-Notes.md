@@ -43,6 +43,11 @@ and asteroids remove a life. Losing the final life ends the game.
 The player starts with 3 lives and can hold at most 10. Hearts collected at
 the cap are still removed but do not increase the life count.
 
+The supplied project specification states a maximum of 5 lives, but the
+current implementation uses `MAX_LIVES = 10` and displays 10. This note
+describes the source as written; confirm whether the gameplay cap should be
+changed before submission.
+
 ## Interface states
 
 The interface uses four explicit states: Start Screen, Playing, Paused, and
