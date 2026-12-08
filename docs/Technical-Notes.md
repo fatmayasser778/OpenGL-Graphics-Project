@@ -43,6 +43,16 @@ and asteroids remove a life. Losing the final life ends the game.
 The player starts with 3 lives and can hold at most 10. Hearts collected at
 the cap are still removed but do not increase the life count.
 
+## Interface states
+
+The interface uses four explicit states: Start Screen, Playing, Paused, and
+Game Over. Clicking or pressing `R` starts/restarts play; `P` or a click
+resumes from pause; losing all lives enters Game Over. The start screen lists
+movement and game controls, the playing HUD shows score and lives, and the
+Game Over screen shows the final score. UI lines are horizontally centered
+and use 24-pixel bitmap text with a bolding pass; warnings use a contrasting
+color. Text is rendered with `glutBitmapCharacter`.
+
 ## Dynamic background colours
 
 The background cycles through midnight blue, purple, blue, and teal colour
