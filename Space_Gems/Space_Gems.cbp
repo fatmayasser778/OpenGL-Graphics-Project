@@ -49,6 +49,8 @@
 		<Unit filename="../src/algorithms/DrawingAlgorithms.cpp" />
 		<Unit filename="../src/algorithms/DrawingAlgorithms.h" />
 		<Unit filename="../src/main.cpp" />
+		<Unit filename="../src/systems/ColorSystem.cpp" />
+		<Unit filename="../src/systems/ColorSystem.h" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>
